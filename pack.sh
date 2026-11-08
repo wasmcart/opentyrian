@@ -54,11 +54,24 @@ if [ -n "${WASMCART_WS:-}" ]; then
     echo "Granting WebSocket access to $WASMCART_WS"
 fi
 
+# The packer: WASMCART_PACK (a wasmcart-pack.js), else a wasmcart checkout
+# beside this repo, else the npm package. wasmcart 0.39.0 or later takes the
+# cart's version from this checkout's git tags: at a clean v<semver> tag the
+# tag, anywhere else <last tag>-dev.g<commit>. CART_VERSION sets it by hand.
+if [ -n "${WASMCART_PACK:-}" ]; then
+    PACK=(node "$WASMCART_PACK")
+elif [ -f "$HERE/../wasmcart/bin/wasmcart-pack.js" ]; then
+    PACK=(node "$HERE/../wasmcart/bin/wasmcart-pack.js")
+else
+    PACK=(npx --yes --package=wasmcart wasmcart-pack)
+fi
+
 echo "Packing cart..."
-npx --yes --package=wasmcart wasmcart-pack \
+"${PACK[@]}" \
     --wasm "$WASM" \
     --assets "$ASSETS" \
     --name "OpenTyrian" \
+    ${CART_VERSION:+--version "$CART_VERSION"} \
     "${WS_ARGS[@]}" \
     -o "$OUT/opentyrian.wasc"
 

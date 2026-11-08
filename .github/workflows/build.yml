@@ -19,7 +19,11 @@ jobs:
   build-wasc:
     runs-on: ubuntu-latest
     steps:
+      # The whole history and every tag: the cart's version comes from them,
+      # and a shallow clone has no tags.
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       # Installed directly from upstream rather than via a third-party action.
       # mymindstorm/setup-emsdk@v14 targets Node 20, which GitHub deprecated, so
@@ -64,6 +68,15 @@ jobs:
           chmod +x build.sh pack.sh
           bash build.sh
 
+      # wasmcart 0.39.1: the packer versions the cart from this checkout's
+      # nearest v<semver> tag (this fork also carries upstream's v2.1.* tags;
+      # 0.39.0 counted dev builds from those). From its GitHub tag until it is
+      # on npm.
+      - name: Install the packer
+        run: |
+          npm i --no-save --ignore-scripts "github:wasmcart/wasmcart#v0.39.1"
+          echo "WASMCART_PACK=$PWD/node_modules/wasmcart/bin/wasmcart-pack.js" >> "$GITHUB_ENV"
+
       - name: Pack
         run: bash pack.sh
 
@@ -97,6 +110,13 @@ jobs:
             exit 1
           fi
           echo "WASC_PATH=$wasc" >> "$GITHUB_ENV"
+
+      # The release's cart must say the release's version.
+      - name: The cart carries the tag's version
+        run: |
+          got="$(unzip -p "$WASC_PATH" manifest.json | jq -r .version)"
+          echo "$WASC_PATH: $got"
+          [ "$got" = "${GITHUB_REF_NAME#v}" ] || { echo "::error::the cart says version $got; the tag is $GITHUB_REF_NAME"; exit 1; }
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:

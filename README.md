@@ -69,6 +69,13 @@ bash pack.sh     # -> build/opentyrian.wasc   (fetches the game data)
 WASMCART_WS=relay.example.com bash pack.sh
 ```
 
+The cart's version comes from this checkout's git tags: a build at a release
+tag (`v0.1.1`) is `0.1.1`, any other build `<last tag>-dev.g<commit>`
+(wasmcart 0.39.0 or later; `pack.sh` uses `WASMCART_PACK`, a `wasmcart`
+checkout beside this repo, or the npm package). `CART_VERSION=0.1.1 bash
+pack.sh` sets it by hand. A tag's release checks that the cart says the tag's
+version.
+
 `build.sh` compiles with `-DWITH_NETWORK`, so the peer transport is always
 available; whether multiplayer actually happens is up to the host (see
 [Networking](#networking)).
