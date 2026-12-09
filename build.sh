@@ -50,6 +50,11 @@ done
 # Asyncify is what makes this port possible: the game owns its loop and yields
 # from JE_showVGA(). ASYNCIFY_IMPORTS stays narrow so only the call paths that
 # can actually reach a yield get instrumented.
+# STACK_SIZE: emscripten's default stack is 64 KB, placed just above the static
+# data and growing down into it. Starting a game reaches about 84 KB deep, so
+# with the default it overwrote the last statics (SDL's event queue among them)
+# and the cart crashed in SDL_PeepEvents as play began, in some builds and not
+# others depending on the data layout. 1 MB leaves room to spare.
 emcc -O2 \
   $OBJS "$SDL2_LIB" \
   -sUSE_SDL=0 \
@@ -57,6 +62,7 @@ emcc -O2 \
   -s STANDALONE_WASM=1 --no-entry \
   -s ERROR_ON_UNDEFINED_SYMBOLS=0 \
   -s INITIAL_MEMORY=64MB -s ALLOW_MEMORY_GROWTH=1 \
+  -s STACK_SIZE=1MB \
   -s EXPORTED_FUNCTIONS='["_wc_get_info","_wc_init","_wc_render","_wc_yield_buffer","_wc_on_suspend","_wc_peer_on_message","_wc_peer_on_open","_wc_peer_on_close","_wc_peer_on_error","_malloc","_free"]' \
   -o "$OUT/opentyrian.wasm"
 
