@@ -94,10 +94,28 @@ uint32_t wc_yield_buffer(void)
  *   START                confirm         (enter)
  *   SELECT               pause / back    (escape)
  */
+/* Play reads keysactive[]; the menus read only key EVENTS (keyboard.c queues
+ * SDL_KEYDOWN in handleSdlEvents), and nothing gives SDL the pads, so without
+ * events a pad could never leave the title screen. A press or release of a
+ * mapped key is therefore also pushed as an SDL key event. */
+static bool key_was_down[SDL_NUM_SCANCODES];
+
 static void set_key(int sc, bool down)
 {
-	if (sc >= 0 && sc < SDL_NUM_SCANCODES)
-		keysactive[sc] = down;
+	if (sc < 0 || sc >= SDL_NUM_SCANCODES)
+		return;
+	keysactive[sc] = down;
+	if (down == key_was_down[sc])
+		return;
+	key_was_down[sc] = down;
+
+	SDL_Event e;
+	SDL_zero(e);
+	e.type = down ? SDL_KEYDOWN : SDL_KEYUP;
+	e.key.state = down ? SDL_PRESSED : SDL_RELEASED;
+	e.key.keysym.scancode = (SDL_Scancode)sc;
+	e.key.keysym.sym = SDL_GetKeyFromScancode((SDL_Scancode)sc);
+	SDL_PushEvent(&e);
 }
 
 static void apply_pad_to_keys(void)
