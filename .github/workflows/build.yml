@@ -63,13 +63,14 @@ jobs:
             echo "::error::SDL2 port cache still empty after embuilder"; exit 1; }
           EMSDK="$EMSDK" bash ../wasmcart-sdl2/sdl2_wc/build_sdl2_wc.sh
 
-      # wasmcart 0.39.1: the packer versions the cart from this checkout's
+      # wasmcart 0.47.1: packs the launcher art (--art) and the title
+      # (--title). As of 0.39.1 the packer versions the cart from this checkout's
       # nearest v<semver> tag (this fork also carries upstream's v2.1.* tags;
       # 0.39.0 counted dev builds from those). From its GitHub tag until it is
       # on npm.
       - name: Install the packer
         run: |
-          npm i --no-save --ignore-scripts "github:wasmcart/wasmcart#v0.39.1"
+          npm i --no-save --ignore-scripts "github:wasmcart/wasmcart#v0.47.1"
           echo "WASMCART_PACK=$PWD/node_modules/wasmcart/bin/wasmcart-pack.js" >> "$GITHUB_ENV"
 
       # The cart's version, worked out once before anything is built, so a

@@ -66,11 +66,19 @@ else
     PACK=(npx --yes --package=wasmcart wasmcart-pack)
 fi
 
+# Launcher art (icon, cover, background, logo, title, screenshots) is in
+# art/, made from the game's own data and frames by art-src/ (README.md,
+# "Launcher art").
 echo "Packing cart..."
 "${PACK[@]}" \
     --wasm "$WASM" \
     --assets "$ASSETS" \
     --name "OpenTyrian" \
+    --title "OpenTyrian" \
+    --description "The 1995 vertical shooter, complete and free: fly through four episodes of story mode, buying and upgrading ships and weapons between levels, or jump straight into arcade mode. OpenTyrian's source port with the freeware Tyrian 2.1 data, packed as a wasmcart cart." \
+    --author "Eclipse Software and the OpenTyrian Development Team (port: Luis Montes)" \
+    --art "$HERE/art" \
+    --controls dpad,a,b,x,y,start,select \
     ${CART_VERSION:+--version "$CART_VERSION"} \
     "${WS_ARGS[@]}" \
     -o "$OUT/opentyrian.wasc"

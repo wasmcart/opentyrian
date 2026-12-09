@@ -126,10 +126,13 @@ instead of `SDL_net.h` for cart builds, which implements the same calls over
 (discrete, bounded, unreliable) that the game's own sequencing and acknowledgement
 carry over untouched. See [Networking](#networking) below.
 
-**Input drives the game's own key array.** `keysactive[]` is a plain scancode
-array, so the pad writes into it directly. That is less code than standing up a
-fake SDL joystick, and it means menus, gameplay and the ship editor all work
-without touching any per-screen input handling.
+**Input drives the game's own keys.** Play reads `keysactive[]`, a plain
+scancode array, so the pad writes into it directly. The menus read only key
+events (`keyboard.c` queues `SDL_KEYDOWN`), so each press and release of a
+mapped key is also pushed as an SDL key event. That is less code than standing
+up a fake SDL joystick, and menus and play work without touching any
+per-screen input handling. (Before v0.1.2 the events were missing, so a pad
+could not leave the title screen.)
 
 **Audio needed no work.** The game opens a normal SDL audio device with a pull
 callback, and the wasmcart SDL2 backend already bridges that to the host's ring
@@ -219,6 +222,35 @@ a browser), but nothing today does.
   entering an address. A host-supplied session sidesteps it; a nicer in-game
   flow would mean touching the menu code, which this port deliberately does not.
 
+## Launcher art
+
+The cart carries its own icon, cover, background, logo, title screen and
+labelled screenshots (`art/`, packed by `pack.sh` with `--art`), all made from
+the game itself:
+
+- `art-src/pics.mjs` and `art-src/sprites.mjs` decode the game's own pictures
+  (`tyrian.pic`, `palette.dat`) and sprites (`tyrian.shp`) as `picload.c` and
+  `sprite.c` read them: the title's planet, the TYRIAN logo (planet shapes
+  sprite 146) and the player's fighter.
+- `art-src/capture.mjs` plays the packed cart on a pad schedule with wasmcart's
+  own `CartHost` and writes the frames asked for at the cart's 320x200. It
+  paces frames at 60 a second of real time, because the game times itself from
+  `SDL_GetTicks`. `art-src/play-schedule.mjs` writes the schedules: through the
+  menus into an episode, then fire held while the ship weaves.
+- `art-src/make-art.mjs` composes the logo, cover, background and icon from
+  those pieces and copies in the title and screenshots.
+
+```sh
+node art-src/play-schedule.mjs full 1 build/art-work/s-full-1.json
+node art-src/capture.mjs build/opentyrian.wasc build/art-work/full-1 build/art-work/s-full-1.json 1860
+# ... likewise arcade 2 and arcade 3; the title is frame 300 with no input.
+# Put title.png and screenshot-N.png in build/art-work/final, then:
+node art-src/make-art.mjs build/assets build/art-work/final
+```
+
+Real-time pacing means a rerun lands a few frames apart, so pick the frames
+again by eye.
+
 ## Building the original (non-wasmcart)
 
 Upstream's build is untouched and still works — see `README` and the
@@ -228,4 +260,6 @@ Upstream's build is untouched and still works — see `README` and the
 
 OpenTyrian is GPL-2.0 (`COPYING`), unchanged. The Tyrian 2.1 data files are
 freeware, redistributed by permission of the original publisher; they are not
-committed here and are fetched at build time.
+committed here and are fetched at build time. The launcher art in `art/` is made
+from that same data (Tyrian's art is by Daniel Cook) and from frames of the
+cart.

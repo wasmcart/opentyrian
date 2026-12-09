@@ -1,0 +1,14 @@
+{
+  "icon": "icon.png",
+  "cover": "cover.jpg",
+  "background": "background.jpg",
+  "logo": "logo.png",
+  "title": "title.png",
+  "screenshots": [
+    { "path": "screenshot-1.png", "label": "Night over the ice fields of Tyrian: the fighter's searchlight cuts through the dark as a turret explodes" },
+    { "path": "screenshot-2.png", "label": "Strafing gunships and turrets over a jungle river on Torm" },
+    { "path": "screenshot-3.png", "label": "A swarm of claw drones between asteroid fortresses in the Gauntlet" },
+    { "path": "screenshot-4.png", "label": "Weaving between spiked mines below a fortified asteroid" },
+    { "path": "screenshot-5.png", "label": "A giant insectoid bursts into flame over the Torm jungle" }
+  ]
+}
